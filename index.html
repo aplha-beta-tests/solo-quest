@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLO-QUEST — Арал әдебиетінің интерактивті әлемі</title>
+
+  <!-- Kazakh Cyrillic-friendly Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS Play CDN + Custom Theme Tokens -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            coral: { 500: '#f97316', 600: '#ea580c' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Animation, Lottie & Chart Libraries (with safe fallbacks in JS) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+  <!-- Background Animated Particles & Confetti Canvases -->
+  <canvas id="bg-particles-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Animated Welcome Screen -->
+  <div id="welcome-splash" role="dialog" aria-label="Қош келдіңіз">
+    <!-- Floating Decorative Shapes -->
+    <div class="absolute top-10 left-10 text-4xl floating-slow opacity-80 select-none">⭐</div>
+    <div class="absolute top-20 right-16 text-5xl floating-medium opacity-80 select-none">📖</div>
+    <div class="absolute bottom-16 left-16 text-5xl floating-medium opacity-80 select-none">⛵</div>
+    <div class="absolute bottom-12 right-12 text-4xl floating-slow opacity-80 select-none">🪶</div>
+
+    <div id="splash-card" class="max-w-xl w-full bg-white/95 backdrop-blur-xl rounded-[32px] p-7 sm:p-10 text-center shadow-2xl border-4 border-cyan-200 relative">
+      <div class="flex items-center justify-center gap-3 mb-3">
+        <div id="splash-lottie" class="w-16 h-16"></div>
+        <div class="px-4 py-1.5 rounded-full bg-gradient-to-r from-sky-500 to-cyan-500 text-white text-xs font-black tracking-wider uppercase shadow">
+          Арал ауданы • 5–7 сынып
+        </div>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-black bg-gradient-to-r from-sky-600 via-cyan-600 to-purple-600 bg-clip-text text-transparent tracking-tight mb-3">
+        SOLO-QUEST
+      </h1>
+
+      <p class="text-lg sm:text-xl font-extrabold text-orange-600 mb-3 leading-snug">
+        «Әдеби әлемге саяхат жаса! Сөйлеп үйрен, ізден, жеңіске жет!»
+      </p>
+
+      <p class="text-sm font-bold text-slate-600 mb-6 leading-relaxed">
+        Арал өңірінің ақын-жазушыларымен таныс, интерактивті картада саяхатта, сөйлеу дағдыңды шыңда, 15 түрлі әдеби ойын ойнап, жұлдыздар мен марапаттар жина!
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-3 mb-6 text-xs font-extrabold text-slate-700">
+        <span class="px-3 py-1.5 rounded-full bg-sky-100 text-sky-800">🗺️ 7 әдеби арал</span>
+        <span class="px-3 py-1.5 rounded-full bg-purple-100 text-purple-800">🎙️ Сөйлеу зертханасы</span>
+        <span class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-800">🎮 15 мини-ойын</span>
+      </div>
+
+      <button id="splash-start-btn" class="btn-quest btn-coral btn-shimmer text-lg px-9 py-4 w-full sm:w-auto pulse-soft">
+        🚀 Саяхатты бастау
+      </button>
+    </div>
+  </div>
+
+  <!-- Sticky Top Header & Navigation -->
+  <header class="top-header sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <button id="hdr-logo-btn" class="flex items-center gap-2.5 group text-left">
+        <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-500 text-white text-xl flex items-center justify-center shadow-md group-hover:rotate-6 transition-transform">🧭</span>
+        <div>
+          <span class="block text-xl font-black bg-gradient-to-r from-sky-600 to-purple-600 bg-clip-text text-transparent leading-none">SOLO-QUEST</span>
+          <span class="text-[10px] font-extrabold text-cyan-700 uppercase tracking-wider">Әдеби саяхат</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="hdr-sound-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-cyan-100 text-slate-700 text-xs font-extrabold transition">
+          🔊 Дыбыс: Қосулы
+        </button>
+
+        <button id="hdr-profile-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-gradient-to-r from-amber-50 to-cyan-50 border-2 border-cyan-200 hover:border-amber-400 transition shadow-sm">
+          <span id="hdr-avatar" class="text-lg">🐢</span>
+          <div class="text-left leading-tight hidden sm:block">
+            <div id="hdr-nick" class="text-xs font-black text-slate-900">Жас Саяхатшы</div>
+            <div id="hdr-grade" class="text-[10px] font-bold text-cyan-700">5-сын.</div>
+          </div>
+          <span id="hdr-xp" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-xs font-black">0 XP</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Primary Navigation -->
+    <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5">
+      <div id="main-nav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" aria-label="Негізгі мәзір"></div>
+    </nav>
+  </header>
+
+  <!-- Main Dynamic SPA Content -->
+  <main id="page-content" class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-6 pb-28"></main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-cyan-200/70 bg-white/70 backdrop-blur py-5 px-4 text-center text-xs font-bold text-slate-600">
+    <p>SOLO-QUEST — Арал өңірі ақын-жазушыларының мұрасын зерттеуге арналған интерактивті білім беру платформасы (5–7 сынып).</p>
+    <p class="mt-1 text-[11px] text-slate-500">Сөйлеп үйрен, ізден, жеңіске жет! Барлық прогресс осы браузерде сақталады.</p>
+  </footer>
+
+  <!-- Reusable Task Engine Modal -->
+  <div id="task-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div id="task-modal-body" class="quest-card max-w-3xl w-full p-5 sm:p-7 max-h-[92vh] overflow-y-auto bg-white"></div>
+  </div>
+
+  <!-- Toast Notifications Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 max-w-xs"></div>
+
+  <!-- Friendly Mascot Dock (Aralbay) -->
+  <div id="mascot-dock" class="fixed bottom-4 right-4 z-40 flex flex-col items-end"></div>
+
+  <!-- Data & App Scripts (Order ensures file:// and HTTP compatibility without CORS module issues) -->
+  <script src="js/data/authors.js"></script>
+  <script src="js/data/worldLocations.js"></script>
+  <script src="js/data/vocabulary.js"></script>
+  <script src="js/data/quests_grade5.js"></script>
+  <script src="js/data/quests_grade6.js"></script>
+  <script src="js/data/quests_grade7.js"></script>
+  <script src="js/data/speakingTopics.js"></script>
+  <script src="js/data/games.js"></script>
+
+  <script src="js/services/storage.js"></script>
+  <script src="js/services/sound.js"></script>
+  <script src="js/services/speech.js"></script>
+
+  <script src="js/components/effects.js"></script>
+  <script src="js/components/mascot.js"></script>
+  <script src="js/components/taskEngine.js"></script>
+
+  <script src="js/pages/home.js"></script>
+  <script src="js/pages/world.js"></script>
+  <script src="js/pages/authors.js"></script>
+  <script src="js/pages/quests.js"></script>
+  <script src="js/pages/speaking.js"></script>
+  <script src="js/pages/wordlab.js"></script>
+  <script src="js/pages/games.js"></script>
+  <script src="js/pages/achievements.js"></script>
+  <script src="js/pages/profile.js"></script>
+  <script src="js/pages/teacher.js"></script>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
